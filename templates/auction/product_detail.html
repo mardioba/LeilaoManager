@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.title }} - LeilaoManager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <!-- Imagem do Produto -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div id="productCarousel" class="carousel slide">
+                    <div class="carousel-inner">
+                        {% for image in product.images.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ image.alt_text }}">
+                            </div>
+                        {% empty %}
+                            <div class="carousel-item active">
+                                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
+                                    <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if product.images.count > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon"></span>
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Informações do Produto -->
+        <div class="col-lg-6">
+            <h1>{{ product.title }}</h1>
+            
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h3 class="text-danger">R$ {{ product.current_bid|floatformat:2 }}</h3>
+                    <p class="text-muted">Lance Atual</p>
+                    
+                    <hr>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Próximo Lance Mínimo:</strong><br>
+                            R$ {{ next_valid_bid|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Tempo Restante:</strong><br>
+                            <span class="badge bg-danger">{{ time_remaining }}</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Total de Lances:</strong> {{ product.total_bids }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Visualizações:</strong> {{ product.total_views }}</p>
+                        </div>
+                    </div>
+
+                    {% if product.is_finished %}
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> Este leilão foi finalizado!
+                        </div>
+                    {% elif user.is_authenticated and user == product.auctioneer %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Este é seu produto
+                        </div>
+                    {% elif user.is_authenticated and user != product.auctioneer %}
+                        <form method="post" action="{% url 'place_bid' product.slug %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                {{ bid_form.amount }}
+                                {% if bid_form.amount.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ bid_form.amount.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <button type="submit" class="btn btn-success w-100 mb-2">
+                                <i class="bi bi-hammer"></i> Fazer Lance
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary w-100 mb-2">
+                            <i class="bi bi-box-arrow-in-right"></i> Faça Login para Licitar
+                        </a>
+                    {% endif %}
+                    
+                    {% if user.is_authenticated and user != product.auctioneer %}
+                        <form method="post" action="{% url 'toggle_watch' product.slug %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="bi bi-{% if is_watching %}heart-fill{% else %}heart{% endif %}"></i>
+                                {% if is_watching %}Remover dos Favoritos{% else %}Adicionar aos Favoritos{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Informações do Vendedor -->
+            <div class="card">
+                <div class="card-header">
+                    <h6>Vendedor</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        {% if product.auctioneer.avatar %}
+                            <img src="{{ product.auctioneer.avatar.url }}" alt="{{ product.auctioneer.username }}" 
+                                 class="rounded-circle me-3" width="50" height="50">
+                        {% else %}
+                            <i class="bi bi-person-circle me-3" style="font-size: 2.5rem;"></i>
+                        {% endif %}
+                        <div>
+                            <h6 class="mb-0">{{ product.auctioneer.get_full_name|default:product.auctioneer.username }}</h6>
+                            <small class="text-muted">⭐ {{ product.auctioneer.get_average_rating }}/5.0</small>
+                        </div>
+                    </div>
+                    <a href="{% url 'profile_detail' product.auctioneer.id %}" class="btn btn-sm btn-outline-primary mt-2">
+                        Ver Perfil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Descrição -->
+    <div class="row mt-4">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Descrição</h5>
+                </div>
+                <div class="card-body">
+                    {{ product.description|linebreaks }}
+                </div>
+            </div>
+
+            <!-- Últimos Lances -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>Últimos Lances</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Licitante</th>
+                                <th>Valor</th>
+                                <th>Data</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for bid in bids %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ bid.bidder.username }}</strong>
+                                        {% if bid.product.current_winner == bid.bidder %}
+                                            <span class="badge bg-success">Vencendo</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>R$ {{ bid.amount|floatformat:2 }}</td>
+                                    <td>{{ bid.created_at|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">Nenhum lance ainda</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ da Categoria -->
+        <div class="col-lg-4">
+            {% if faqs %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-question-circle"></i> Perguntas Frequentes</h5>
+                    </div>
+                    <div class="accordion" id="faqAccordion">
+                        {% for faq in faqs %}
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                            data-bs-target="#faq{{ faq.id }}">
+                                        {{ faq.question }}
+                                    </button>
+                                </h2>
+                                <div id="faq{{ faq.id }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        {{ faq.answer|safe }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

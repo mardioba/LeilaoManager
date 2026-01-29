@@ -1,0 +1,157 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+venv3/
+
+# Distribution / packaging
+build/
+dist/
+eggs/
+*.egg-info/
+pip-wheel-metadata/
+share/python-wheels/
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+pytest_cache/
+coverage.xml
+htmlcov/
+
+# Django
+# SQLite
+db.sqlite3
+*.sqlite3
+
+# Media and user uploads
+/media/
+
+# Static files collected
+/staticfiles/
+
+# Logs
+/logs/
+*.log
+
+# Django local settings
+local_settings.py
+
+# Environment variables
+.env
+.env.*
+
+# Editors
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Python bytecode
+*.pyc
+
+# Migrations cache (keep migrations themselves under version control)
+*/migrations/__pycache__/
+
+# Sentry/other local files
+.sentryclirc
+
+# Node
+node_modules/
+package-lock.json
+yarn.lock
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+**/docker-compose.override.yml
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Files created by IDE or OS
+*.swp
+*~
+
+# Secrets (if any other secret files exist)
+secrets.yml
+# Ambiente virtual
+venv/
+env/
+ENV/
+*.egg-info/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+dist/
+build/
+
+# Django
+*.log
+local_settings.py
+/media
+/staticfiles
+db.sqlite3
+db.sqlite3-journal
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Ambiente
+.env
+.env.local
+.env.*.local
+
+# Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Dependências
+*.pip
+requirements-lock.txt
+
+# OS
+Thumbs.db
+*.pem
+
+# Temporary files
+*.tmp
+*.bak
+
+# Node (se usar frontend tools)
+node_modules/
+npm-debug.log
+yarn-error.log
